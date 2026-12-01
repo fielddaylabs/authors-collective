@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@fielddaylabs/signaldock-sdk": "1.0.2",
+    "@fielddaylabs/conduit-sdk": "file:vendor/conduit/fielddaylabs-conduit-sdk-0.1.0.tgz",
     "gray-matter": "^4.0.3",
     "next": "16.2.1",
     "react": "19.2.4",
