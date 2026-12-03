@@ -19,7 +19,12 @@
 
 - No local `MONEY_DEMO_*` runtime values are configured in this checkout. Search is therefore unavailable in the local preview.
 - There is no configured distributed per-IP limiter or bounded global search/provider budget. The API remains fail-closed until those controls are independently deployed and verified.
-- Browser acceptance against the live UI and live endpoint is incomplete. The configured Chrome for Testing executable was present, but the headless launch timed out before writing a screenshot; the attempt used a fresh temporary profile and was cleaned up. Playwright is not installed in this checkout.
+- Live data and AI browser acceptance remain incomplete because search and the Agent Studio route are unavailable. Local UI acceptance used the configured Chrome for Testing binary with a fresh temporary profile. On load it requested the preview, applet script, and capability endpoint, with no agent call; the “agent” request filter remained empty through unavailable-state interactions. Blank submission showed inline validation. The example opened the expected dialog and showed the search-unavailable status; Escape and Close both dismissed it and restored focus. Tab reached Build a view and then the example button with a visible 3px focus ring. At 390×844, the card had no horizontal overflow and the dialog filled the viewport with an internal results region. With scripts blocked, the static explanation and editorial links remained visible. The screenshots below show only these unconfigured states, not transaction results. The browser CLI reported Chrome 153 while its current stable warning named 158, so this is local UI evidence rather than a release security signoff.
+
+  - [Unconfigured desktop shell](evidence/preview-unconfigured-desktop.png)
+  - [Unconfigured mobile shell](evidence/preview-unconfigured-mobile.png)
+  - [Mobile with scripts blocked](evidence/preview-scripts-blocked-mobile.png)
+  - [Mobile dialog while search is unavailable](evidence/dialog-search-unavailable-mobile.png)
 - The Notion draft “Postgres, Neon, Conduit” remains at `Outlining`. Its reactive sequence now uses the Cancún example and its embed block specifies the existing pre-seeded `transactions` index, distinguishes that dataset from any connector rehearsal, and keeps GPT-6 Luna claims gated on a passing tool loop. Both edits were read back. No rendered article CMS page or CSP evidence is available yet, so loaded and script-blocked article checks remain outstanding.
 
 ## Local checks
