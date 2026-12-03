@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive search over a fictional transaction ledger.">
+  <title>Search a sample ledger | Authors Collective</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7f6; color: #202323; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 1080px; margin: 0 auto; padding: 32px 18px 48px; }
+    h1 { margin: 0 0 6px; font-size: clamp(25px, 4vw, 38px); letter-spacing: -.035em; }
+    .lede { margin: 0 0 20px; color: #5c6863; }
+    figure { margin: 0; }
+    [data-ac-applet] { min-height: 140px; }
+    .fallback { padding: 16px; border: 1px solid #dce1df; border-radius: 12px; background: white; color: #59645f; }
+    figcaption { margin: 12px 4px 0; color: #606c66; font-size: 13px; }
+    figcaption p { margin: 0 0 7px; }
+    a { color: #235c50; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Search a sample ledger</h1>
+    <p class="lede">A prompt can become a transaction view you can edit.</p>
+    <figure>
+      <div data-ac-applet="money-search">
+        <p class="fallback">Search a fictional ledger of 194 transactions from June–November 2026. Example: “Show me the expenses for the Cancún trip in August.” Use the sample data only. <a href="./money-search-preview.html">Open the standalone demo</a>.</p>
+      </div>
+      <figcaption>
+        <p>The sample data includes fictional charges for three apps I’ve worked on: <a href="https://www.loadcalcguru.com/">Load Calc Guru</a> for HVAC load calculations, <a href="https://moveroom.app/">MoveRoom</a> for booking a monthly Pilates class as a student, and <a href="https://tallyhoplans.com/">Tally, Ho!</a> for planning group trips. Billing and amounts are illustrative.</p>
+        <p>Interactive demo by <a href="https://authorscollective.org">Authors Collective</a> · Development by <a href="https://fieldday.dev">Field Day Labs</a>. <noscript>The interactive script is unavailable; the static explanation above remains accurate.</noscript></p>
+      </figcaption>
+    </figure>
+  </main>
+  <script defer src="./money-search.js"></script>
+</body>
+</html>

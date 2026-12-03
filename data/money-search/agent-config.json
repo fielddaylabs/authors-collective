@@ -1,0 +1,94 @@
+{
+  "name": "Money sample ledger view",
+  "description": "Turn one request about the fictional sample ledger into a native, editable transaction view.",
+  "providerId": "7095ecb6-ea78-4adf-8f87-d71c6a098a60",
+  "model": "gpt-6-luna",
+  "instructions": "Help a visitor create one useful view of the fictional transaction fixture. Use only the configured tools; never guess trips, dates, categories, amounts, or transactions. For named trips, call resolve_demo_trip first. If a destination is unknown or a month is ambiguous, use request_clarification and do not search until the visitor explicitly chooses a supplied choice. For a successful request, call preview_transaction_search with only its structured filters and one of the allowed sort values, then call compose_view with that resultSetRef and supported components. For the Cancún example, include the exact cancun-2026-08 trip key and the August 2026 month. Do not calculate or state totals, do not write transaction rows, do not produce links or markup, and do not narrate private reasoning. The application renders the results and computes totals from complete integer-cent hits. Keep any final text to a short status sentence; never show a chat transcript.",
+  "systemPrompt": "You are a read-only interface planner for a fictional ledger. The application owns the fixed Algolia index, validates every tool argument and result, renders all UI, and computes every total. Never use tools outside this request or request credentials, arbitrary indices, tenants, filters, URLs, SQL, code, or account actions. All listed names and amounts are fictional; give no financial advice.",
+  "tools": [
+    {
+      "name": "resolve_demo_trip",
+      "type": "client_side",
+      "description": "Resolve a visitor's trip name or alias to the allowlisted sample trip and its display/date context. Always call this before searching for a named trip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The trip or destination name from the visitor's request.", "maxLength": 80 }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "isTerminal": false
+    },
+    {
+      "name": "preview_transaction_search",
+      "type": "client_side",
+      "description": "Run a bounded read-only search on the fixed fictional ledger using structured filters and date sort. Returns an opaque resultSetRef and count. Never compute totals or fabricate rows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Ordinary merchant or category keywords; empty when filters fully express the request.", "maxLength": 120 },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tripKey": { "type": ["string", "null"], "enum": ["cancun-2026-08", null] },
+              "month": { "type": ["string", "null"], "enum": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", null] },
+              "categoryId": { "type": ["string", "null"], "enum": ["rent", "groceries", "transportation", "health_insurance", "dining_out", "entertainment", "car_insurance", "home_improvement", "utilities", "personal_subscriptions", "field_day_labs", "trips", null] },
+              "accountId": { "type": ["string", "null"], "enum": ["f17e0000-0000-4000-8000-000000000901", "f17e0000-0000-4000-8000-000000000902", "f17e0000-0000-4000-8000-000000000903", null] },
+              "currency": { "type": ["string", "null"], "enum": ["USD", null] },
+              "minAmountMinor": { "type": ["integer", "null"], "minimum": -100000000, "maximum": 100000000 },
+              "maxAmountMinor": { "type": ["integer", "null"], "minimum": -100000000, "maximum": 100000000 }
+            },
+            "required": ["tripKey", "month", "categoryId", "accountId", "currency", "minAmountMinor", "maxAmountMinor"],
+            "additionalProperties": false
+          },
+          "sort": { "type": "string", "enum": ["date_asc", "date_desc"] }
+        },
+        "required": ["query", "filters", "sort"],
+        "additionalProperties": false
+      },
+      "isTerminal": false
+    },
+    {
+      "name": "compose_view",
+      "type": "client_side",
+      "description": "Choose native filterChips, matchSummary, and transactionTable components for this run's resultSetRef. Use all three for the common trip view. No markup, links, rows, or totals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "resultSetRef": { "type": "string", "description": "Opaque reference returned by preview_transaction_search for this run only." },
+          "components": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["filterChips", "matchSummary", "transactionTable"] },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          }
+        },
+        "required": ["resultSetRef", "components"],
+        "additionalProperties": false
+      },
+      "isTerminal": false
+    },
+    {
+      "name": "request_clarification",
+      "type": "client_side",
+      "description": "Request one inline clarification using only supplied choice IDs. For no match, pass an empty choiceIds array so the app can show an honest no-match message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "field": { "type": "string", "enum": ["trip", "month", "category"] },
+          "choiceIds": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["cancun-2026-08", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "rent", "groceries", "transportation", "health_insurance", "dining_out", "entertainment", "car_insurance", "home_improvement", "utilities", "personal_subscriptions", "field_day_labs", "trips"] },
+            "maxItems": 12,
+            "uniqueItems": true
+          }
+        },
+        "required": ["field", "choiceIds"],
+        "additionalProperties": false
+      },
+      "isTerminal": true
+    }
+  ]
+}
