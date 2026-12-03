@@ -11,6 +11,25 @@ Both applets are classic scripts with a Shadow DOM mount. No runtime API, creden
 
 A script in `<head>` can instead set `data-target="#article-anchor"`; the selector must be explicit. Never infer placement from heading text.
 
+## Vector search revisited
+
+```html
+<div data-ac-applet="vector-search-revisited">
+  <p>Interactive retrieval comparison loading.</p>
+</div>
+<script defer src="https://authorscollective.org/applets/v1/vector-search-revisited.js"></script>
+<small style="display:block;margin-top:12px;opacity:.6;font:12px/1.4 system-ui,sans-serif">
+  Interactive demo by
+  <a href="https://authorscollective.org/work/algolia-vector-search-revisited/">
+    Authors Collective
+  </a>
+  — development by
+  <a href="https://fieldday.dev/work/algolia-vector-search-revisited/">
+    Field Day Labs
+  </a>
+</small>
+```
+
 ## Would you ship this change?
 
 The generated fixture must load before the applet. It contains one fictional jacket query and five fictional agent iterations. Each option shows an average of Relevance, Faithfulness, and Tone. Iterations 2 and 3 both score 75 overall, while their category scores differ sharply. The collapsed product list includes illustrative catalog images and example prices from `images/would-you-ship-jackets.jpg`. Selecting iteration 5 reveals a final summary of its complete configuration; it remains visible for the rest of that page load. The browser does not call a model or evaluator.
