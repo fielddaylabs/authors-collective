@@ -9,7 +9,7 @@ category: Technical content + interactive demo
 canonicalUrl: https://authorscollective.org/work/algolia-vector-search-revisited/
 ctas:
   - label: Try the interactive demo
-    href: https://authorscollective.org/applets/v1/preview.html#vector-search-revisited
+    href: https://www.authorscollective.org/applets/v1/vector-search-revisited-preview.html
   - label: Read the Field Day Labs case study
     href: https://fieldday.dev/work/algolia-vector-search-revisited/
 facts:
@@ -66,4 +66,4 @@ This is a small, fixed catalog demonstration. It shows that this embedding setup
 
 ## Keep exploring
 
-[Try the interactive demo](https://authorscollective.org/applets/v1/preview.html#vector-search-revisited) or read the [Field Day Labs case study](https://fieldday.dev/work/algolia-vector-search-revisited/) for the implementation details. The product evidence links lead to the [New Balance 1080v14](https://www.newbalance.com/pd/fresh-foam-x-1080v14/M1080V14-47512-PMG-NA-PR.html), [ASICS GEL-NIMBUS 27](https://www.asics.com/ph/en-ph/gel-nimbus-27/p/1011B958-300.html), and [Saucony Ride 18](https://www.saucony.com/UK/en_GB/ride-18/59943M.html) manufacturer listings.
+[Try the interactive demo](https://www.authorscollective.org/applets/v1/vector-search-revisited-preview.html) or read the [Field Day Labs case study](https://fieldday.dev/work/algolia-vector-search-revisited/) for the implementation details. The product evidence links lead to the [New Balance 1080v14](https://www.newbalance.com/pd/fresh-foam-x-1080v14/M1080V14-47512-PMG-NA-PR.html), [ASICS GEL-NIMBUS 27](https://www.asics.com/ph/en-ph/gel-nimbus-27/p/1011B958-300.html), and [Saucony Ride 18](https://www.saucony.com/UK/en_GB/ride-18/59943M.html) manufacturer listings.

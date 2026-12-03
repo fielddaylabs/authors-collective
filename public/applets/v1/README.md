@@ -1,6 +1,6 @@
 # Article applets
 
-Both applets are classic scripts with a Shadow DOM mount. No runtime API, credentials, cookies, or storage are used. Keep fallback text inside each mount; each mount owns independent state.
+All three applets are classic scripts with a Shadow DOM mount. They use no runtime API, credentials, cookies, or storage. Keep fallback text inside each mount; each mount owns independent state.
 
 ## Adaptive Intent
 
@@ -40,11 +40,11 @@ The generated fixture must load before the applet. It contains one fictional jac
   <figcaption>
     <small style="display:block;margin-top:12px;opacity:.6;font:12px/1.4 system-ui,sans-serif">
       Interactive demo by
-      <a href="https://authorscollective.org/work/algolia-dynamic-index-routing/">
+      <a href="https://authorscollective.org/work/algolia-agent-evaluation-widget/">
         Authors Collective
       </a>
       — development by
-      <a href="https://fieldday.dev/work/algolia-dynamic-index-routing/">
+      <a href="https://fieldday.dev/work/algolia-agent-evaluation-widget/">
         Field Day Labs
       </a>
     </small>
@@ -60,6 +60,6 @@ Run `node scripts/generate-would-you-ship-fixture.mjs` after changing the query,
 
 ## Preview and verification
 
-Use `adaptive-intent-preview.html`, `would-you-ship-preview.html`, or `preview.html` via a static HTTP server. Check at 320px and desktop widths, keyboard use, disclosure state through updates, repeated/delayed scripts, multiple mounts, and loading from a different localhost origin. No network requests occur after loading.
+Use `vector-search-revisited-preview.html`, `adaptive-intent-preview.html`, or `would-you-ship-preview.html` for the individual demos. `preview.html` is an index linking to those pages. Serve them over HTTP when checking at 320px and desktop widths, keyboard use, disclosure state through updates, repeated/delayed scripts, multiple mounts, and loading from a different localhost origin. No network requests occur after loading.
 
-All scores, vectors, events, thresholds, rationales, and answers are synthetic. Neither applet reproduces Algolia production behavior.
+Adaptive Intent and Would you ship this change use synthetic teaching data. Vector search revisited uses offline model-generated embeddings and precomputed rankings. None of these applets reproduces Algolia production behavior.
