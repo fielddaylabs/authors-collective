@@ -25,17 +25,28 @@ function arg(name, fallback) {
 
 function tokenize(text) {
   return (String(text).toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
-    .filter((token) => !STOP_WORDS.has(token));
+    .filter((token) => !STOP_WORDS.has(token))
+    .map(normalizePlural);
+}
+
+// A deliberately small, disclosed normalization: avoid treating common
+// English plurals such as "shoes" and "floors" as vocabulary mismatches.
+// This is not a general-purpose stemmer or lemmatizer.
+function normalizePlural(token) {
+  if (token.length > 4 && token.endsWith("ies")) return `${token.slice(0, -3)}y`;
+  if (token.length > 4 && /(?:ches|shes|xes|zes|sses)$/.test(token)) return token.slice(0, -2);
+  if (token.length > 3 && token.endsWith("s") && !token.endsWith("ss")) return token.slice(0, -1);
+  return token;
 }
 
 function productText(product) {
-  return [product.name, product.brand, product.kind, product.desc, product.facts]
+  return [product.name, product.brand, product.kind, product.desc, product.facts, product.sourceNote]
     .filter(Boolean)
     .join(". ");
 }
 
 function extractFixture(source) {
-  const match = source.match(/var EDITABLE_FIXTURE=(\{[\s\S]*?\n  \});\n  var css=/);
+  const match = source.match(/var EDITABLE_FIXTURE=(\{[\s\S]*?\n\s*})\s*;\n  var css=/);
   if (!match) throw new Error("Could not find EDITABLE_FIXTURE in the applet source.");
   return vm.runInNewContext(`(${match[1]})`, Object.create(null), { timeout: 1000 });
 }
@@ -46,6 +57,10 @@ function constraintFor(query) {
     case "adidas":
       return (p) => p.brand.toLowerCase() === "adidas" && p.kind === "running shoe";
     case "comfort":
+      return () => true;
+    case "shift":
+    case "standing":
+    case "concrete":
       return () => true;
     case "charger":
       return (p) => p.ports === 1 && p.usbC === true && Number(p.watts) >= 65;
@@ -192,10 +207,10 @@ async function main() {
       provider: new URL(baseUrl).host,
       model,
       dimensions: productVectors[0]?.length ?? dimensions ?? null,
-      inputTemplate: "name + brand + kind + desc + facts, joined with '. '",
+      inputTemplate: "name + brand + kind + desc + facts + sourceNote, joined with '. '",
     },
     ranking: {
-      bm25: { k1: 1.2, b: 0.75, tokenizer: "lowercase Unicode letters/numbers; common English stop words removed; no stemming; zero-score documents excluded" },
+      bm25: { k1: 1.2, b: 0.75, tokenizer: "lowercase Unicode letters/numbers; common English stop words removed; simple plural normalization only (not general stemming); zero-score documents excluded" },
       vector: "cosine similarity; descending",
       hybrid: { method: "equal-weight reciprocal-rank fusion", k: RRF_K },
       tieBreak: "product ID ascending",
@@ -217,7 +232,7 @@ async function main() {
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
   console.log(`Wrote ${fixture.products.length} product vectors and ${fixture.queries.length} query vectors to ${outputPath}`);
-  console.log("The generated states contain 24 precomputed result lists for manual import into the applet.");
+  console.log(`The generated states contain ${fixture.queries.length * 6} precomputed result lists for manual import into the applet.`);
 }
 
 main().catch((error) => {

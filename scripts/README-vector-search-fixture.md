@@ -4,8 +4,8 @@
 browser. It reads the editable product records and query text from
 `public/applets/v1/vector-search-revisited.js`, sends those strings to an
 OpenAI-compatible embeddings endpoint, computes the result lists, and writes a
-JSON artifact containing the input text, embeddings, ranking metadata, and all
-24 query/method/requirements states. The applet itself makes no API requests.
+JSON artifact containing the exact input text, embeddings, ranking metadata, and
+all query/method/requirements states. The applet itself makes no API requests.
 
 ## Generate with the OpenAI API
 
@@ -39,11 +39,14 @@ dependency.
 
 ## What the generator computes
 
-- Embeddings for each product's exact `name + brand + kind + desc + facts` text
-  and for each query's exact text.
+- Embeddings for each product's exact `name + brand + kind + desc + facts + sourceNote`
+  text and for each query's exact text. `sourceNote` contains manufacturer
+  feature language used by the rule-based catalog-evidence check.
 - Cosine similarity, with ties broken by ascending product ID.
 - A transparent BM25 baseline (`k1=1.2`, `b=0.75`; lowercase Unicode
-  letter/number tokens, common English stop words removed, no stemming). Terms
+  letter/number tokens, common English stop words removed, simple plural
+  normalization only). This maps common forms such as `shoes` → `shoe` and
+  `cities` → `city`; it is not a general stemmer or lemmatizer. Terms
   with zero BM25 score are excluded from lexical top-five results and receive no
   BM25 contribution in reciprocal-rank fusion.
 - Equal-weight reciprocal-rank fusion of the BM25 and vector rankings (`k=60`).
@@ -53,6 +56,18 @@ Hard-requirement rules are defined in `constraintFor()` in the generator.
 Unknown charger port counts fail the strict charger filter because only verified
 single-port products pass. Keep these rules aligned with the policy text and
 product facts in the applet source when either changes.
+
+The semantic query set is fixed in the applet source before vector generation:
+“My feet are sore after a long shift on hard floors,” “After hours on my feet,
+each step feels jarring,” and “Concrete feels unforgiving after a whole day on
+my feet.” None names shoes or cushioning. The applet's separate catalog check
+counts top-five items whose source-backed `comfortEvidence` flag corresponds to
+manufacturer copy explicitly mentioning soft/plush cushioning or all-day
+wear/comfort. This is a mechanical check of catalog text, not a human relevance
+judgment or a measure of shopper comfort. On the 2026-12-03 generation, Vector
+placed 3, 2, and 3 of those three source-backed records in the respective top
+fives; BM25 returned 0, 1, and 3 records. These outcomes describe this query set
+and small corpus only.
 
 ## Import into the applet
 
