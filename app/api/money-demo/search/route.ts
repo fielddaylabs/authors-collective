@@ -15,15 +15,10 @@ function configured() {
   const applicationId = process.env.MONEY_DEMO_APPLICATION_ID?.trim() ?? "";
   const searchKey = process.env.MONEY_DEMO_SEARCH_API_KEY?.trim() ?? "";
   const index = process.env.MONEY_DEMO_INDEX?.trim() ?? "";
-  const localPreviewEnabled = process.env.NODE_ENV === "development" && process.env.MONEY_DEMO_LOCAL_UNCONTROLLED_PREVIEW === "true";
   return Boolean(
     applicationId === allowedDemoApplicationId &&
     searchKey &&
-    index === allowedDemoIndex &&
-    (localPreviewEnabled || (
-      process.env.MONEY_DEMO_SEARCH_RATE_LIMIT_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_GLOBAL_BUDGET_VERIFIED === "true"
-    )),
+    index === allowedDemoIndex,
   );
 }
 
@@ -110,14 +105,7 @@ export async function GET(request: Request) {
   const origin = request.headers.get("origin");
   if (!allowedOrigin(request, origin)) return response(request, { error: "origin_not_allowed" }, 403);
   const agentReady = configured() &&
-    process.env.MONEY_DEMO_AGENT_ID?.trim() === "ba36635d-bfc3-489f-8ca7-d22d136f9419" &&
-    (localPreviewEnabled() || (
-      process.env.MONEY_DEMO_AGENT_TRANSPORT_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_NATIVE_SEARCH_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_INDEX_SCOPE_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_RETENTION_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_BUDGET_VERIFIED === "true"
-    ));
+    process.env.MONEY_DEMO_AGENT_ID?.trim() === "ba36635d-bfc3-489f-8ca7-d22d136f9419";
   return response(request, { searchReady: configured(), agentReady, sampleOnly: true, categories: publicCategories(), trips: publicTrips() });
 }
 

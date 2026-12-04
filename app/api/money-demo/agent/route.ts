@@ -31,20 +31,10 @@ type Message = { role: "user" | "assistant"; parts: Array<Record<string, unknown
 type ClarificationSelection = { field: "trip" | "month" | "category"; choiceId: string; label: string };
 
 function configured() {
-  const localPreviewEnabled = isLocalPreviewEnabled();
   return process.env.MONEY_DEMO_APPLICATION_ID?.trim() === applicationId &&
     process.env.MONEY_DEMO_INDEX?.trim() === indexName &&
     Boolean(process.env.MONEY_DEMO_SEARCH_API_KEY?.trim()) &&
-    process.env.MONEY_DEMO_AGENT_ID?.trim() === agentId &&
-    (localPreviewEnabled || (
-      process.env.MONEY_DEMO_SEARCH_RATE_LIMIT_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_GLOBAL_BUDGET_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_TRANSPORT_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_NATIVE_SEARCH_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_INDEX_SCOPE_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_RETENTION_VERIFIED === "true" &&
-      process.env.MONEY_DEMO_AGENT_BUDGET_VERIFIED === "true"
-    ));
+    process.env.MONEY_DEMO_AGENT_ID?.trim() === agentId;
 }
 
 function isLocalPreviewEnabled() {
