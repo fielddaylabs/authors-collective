@@ -9,22 +9,39 @@ Keep the caption and editorial links in the article HTML beside the mount. The c
 ```html
 <figure>
   <div data-ac-applet="money-search">
-    <p>Search a fictional ledger of 194 transactions from June–November 2026. Example: “Show me the expenses for the Cancún trip in August.” Use the sample data only. <a href="https://authorscollective.org/applets/v1/money-search-preview.html">Open the standalone demo</a>.</p>
+    <p>Search a fictional ledger of 194 transactions from June–November 2026. Use the sample data only. The interactive preview is not public yet; <a href="https://authorscollective.org/work/algolia-money-search-applet/">read how the applet works</a>.</p>
   </div>
   <figcaption>
-    <p>The sample data includes fictional charges for three apps I’ve worked on: <a href="https://www.loadcalcguru.com/">Load Calc Guru</a> for HVAC load calculations, <a href="https://moveroom.app/">MoveRoom</a> for booking a monthly Pilates class as a student, and <a href="https://tallyhoplans.com/">Tally, Ho!</a> for planning group trips. Billing and amounts are illustrative.</p>
-    <small>Interactive demo by <a href="https://authorscollective.org">Authors Collective</a> · Development by <a href="https://fieldday.dev">Field Day Labs</a>.</small>
+    <p>The sample data includes fictional charges for three apps I’ve worked on: <a href="https://www.loadcalcguru.com/">Load Calc Guru</a>, <a href="https://moveroom.app/">MoveRoom</a>, and <a href="https://tallyhoplans.com/">Tally, Ho!</a>. Billing and amounts are illustrative.</p>
+    <small style="display:block;margin-top:12px;opacity:.6;font:12px/1.4 system-ui,sans-serif">
+      Interactive demo by
+      <a href="https://authorscollective.org/work/algolia-money-search-applet/">
+        Authors Collective
+      </a>
+      — development by
+      <a href="https://fieldday.dev/work/algolia-money-search-applet/">
+        Field Day Labs
+      </a>
+    </small>
   </figcaption>
 </figure>
 <script defer src="https://authorscollective.org/applets/v1/money-search.js"></script>
+<script defer src="https://authorscollective.org/toggle-headings.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    toggleHeadings(
+      "Some technical notes about this demo"
+    );
+  });
+</script>
 ```
 
 ## Data and endpoints
 
-See [`data/money-search/README.md`](../../data/money-search/README.md) for the synthetic fixture provenance and seed prerequisites. The applet sends only structured requests to `/api/money-demo/search` or, when Agent Studio has passed the account and safety gates, `/api/money-demo/agent`. It has no index-write path. Search responses are rebuilt from an allowlisted field set; raw provider records and visitor text are not logged.
+See [`data/money-search/README.md`](../../data/money-search/README.md) for the synthetic fixture provenance and seed prerequisites. The applet sends only structured requests to `/api/money-demo/search` or `/api/money-demo/agent`. It has no index-write path. Search responses are rebuilt from an allowlisted field set; raw provider records and visitor text are not logged. Publication remains gated on independent account, traffic-limit, and budget checks.
 
-The search route remains unavailable until the dedicated project, an independent per-IP search limit, and a bounded global provider budget are verified. The Agent Studio route is intentionally unavailable until the exact `gpt-6-luna` tool loop, provider retention controls, and agent usage limits have also been verified. Keep “Try the example without AI” available. Never create an AI trace for that fallback.
+The local development preview can use `MONEY_DEMO_LOCAL_UNCONTROLLED_PREVIEW=true` with `NODE_ENV=development`; this bypasses publication gates and in-process rate limits, and must never be deployed. The app uses the Algolia search-only key in `MONEY_DEMO_SEARCH_API_KEY`, never the provider key. The adapter currently handles the connected agent's `preview_transaction_search` client tool and Algolia native search-tool outputs, fixes all searches to `transactions`, validates results against the synthetic fixture, and computes totals locally. Chip edits and the clearly labeled no-AI fallback call only the regular search endpoint. Never create an AI trace for that fallback. Before publication, require the intended GPT-6 Luna provider/model, fixed index scope, persistence/retention behavior, independent limits and a bounded provider budget to be checked in the target account and deployment.
 
 ## Preview and validation
 
-Run the Authors Collective app with the demo-only environment values configured, then open `/applets/v1/money-search-preview.html`. At article publication, confirm the CMS preserves the mount, script, caption and origin policy, both with scripts allowed and blocked. Do not describe GPT-6 Luna as powering the public applet until an actual successful tool loop has been reproduced and recorded.
+Run the Authors Collective app with the demo-only environment values configured, then open `/applets/v1/money-search-preview.html`. At article publication, confirm the CMS preserves the mount, script, caption and origin policy, both with scripts allowed and blocked. Describe the public model only after the published provider/model and its configured search tool have passed through this route and the exact eight-row result has been reproduced.

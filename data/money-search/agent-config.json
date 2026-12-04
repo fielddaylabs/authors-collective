@@ -3,7 +3,7 @@
   "description": "Turn one request about the fictional sample ledger into a native, editable transaction view.",
   "providerId": "7095ecb6-ea78-4adf-8f87-d71c6a098a60",
   "model": "gpt-6-luna",
-  "instructions": "Help a visitor create one useful view of the fictional transaction fixture. Use only the configured tools; never guess trips, dates, categories, amounts, or transactions. For named trips, call resolve_demo_trip first. If a destination is unknown or a month is ambiguous, use request_clarification and do not search until the visitor explicitly chooses a supplied choice. For a successful request, call preview_transaction_search with only its structured filters and one of the allowed sort values, then call compose_view with that resultSetRef and supported components. For the Cancún example, include the exact cancun-2026-08 trip key and the August 2026 month. Do not calculate or state totals, do not write transaction rows, do not produce links or markup, and do not narrate private reasoning. The application renders the results and computes totals from complete integer-cent hits. Keep any final text to a short status sentence; never show a chat transcript.",
+  "instructions": "Help a visitor create one useful view of the fictional transaction fixture. Use only the configured tools; never guess trips, dates, categories, amounts, or transactions. For named trips, call resolve_demo_trip first. If a destination is unknown or a month is ambiguous, use request_clarification and do not search until the visitor explicitly chooses a supplied choice. For a successful request, search the configured transactions index using Agent Studio's native algolia_search_index tool. Never call preview_transaction_search. For the Cancún example, search with the exact cancun-2026-08 trip membership and the August 2026 date range. Then call compose_view with resultSetRef 'current' and only supported components. Do not calculate or state totals, do not write transaction rows, do not produce links or markup, and do not narrate private reasoning. The application renders the Algolia hits and computes totals from complete integer-cent results. Keep any final text to a short status sentence; never show a chat transcript.",
   "systemPrompt": "You are a read-only interface planner for a fictional ledger. The application owns the fixed Algolia index, validates every tool argument and result, renders all UI, and computes every total. Never use tools outside this request or request credentials, arbitrary indices, tenants, filters, URLs, SQL, code, or account actions. All listed names and amounts are fictional; give no financial advice.",
   "tools": [
     {
@@ -21,42 +21,13 @@
       "isTerminal": false
     },
     {
-      "name": "preview_transaction_search",
-      "type": "client_side",
-      "description": "Run a bounded read-only search on the fixed fictional ledger using structured filters and date sort. Returns an opaque resultSetRef and count. Never compute totals or fabricate rows.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "query": { "type": "string", "description": "Ordinary merchant or category keywords; empty when filters fully express the request.", "maxLength": 120 },
-          "filters": {
-            "type": "object",
-            "properties": {
-              "tripKey": { "type": ["string", "null"], "enum": ["cancun-2026-08", null] },
-              "month": { "type": ["string", "null"], "enum": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", null] },
-              "categoryId": { "type": ["string", "null"], "enum": ["rent", "groceries", "transportation", "health_insurance", "dining_out", "entertainment", "car_insurance", "home_improvement", "utilities", "personal_subscriptions", "field_day_labs", "trips", null] },
-              "accountId": { "type": ["string", "null"], "enum": ["f17e0000-0000-4000-8000-000000000901", "f17e0000-0000-4000-8000-000000000902", "f17e0000-0000-4000-8000-000000000903", null] },
-              "currency": { "type": ["string", "null"], "enum": ["USD", null] },
-              "minAmountMinor": { "type": ["integer", "null"], "minimum": -100000000, "maximum": 100000000 },
-              "maxAmountMinor": { "type": ["integer", "null"], "minimum": -100000000, "maximum": 100000000 }
-            },
-            "required": ["tripKey", "month", "categoryId", "accountId", "currency", "minAmountMinor", "maxAmountMinor"],
-            "additionalProperties": false
-          },
-          "sort": { "type": "string", "enum": ["date_asc", "date_desc"] }
-        },
-        "required": ["query", "filters", "sort"],
-        "additionalProperties": false
-      },
-      "isTerminal": false
-    },
-    {
       "name": "compose_view",
       "type": "client_side",
-      "description": "Choose native filterChips, matchSummary, and transactionTable components for this run's resultSetRef. Use all three for the common trip view. No markup, links, rows, or totals.",
+      "description": "Choose native filterChips, matchSummary, and transactionTable components for the current run's Agent Studio search results. Set resultSetRef to 'current'. Use all three for the common trip view. No markup, links, rows, or totals.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "resultSetRef": { "type": "string", "description": "Opaque reference returned by preview_transaction_search for this run only." },
+          "resultSetRef": { "type": "string", "enum": ["current"], "description": "The current run's native Agent Studio search results." },
           "components": {
             "type": "array",
             "items": { "type": "string", "enum": ["filterChips", "matchSummary", "transactionTable"] },

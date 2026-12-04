@@ -15,19 +15,32 @@ function configured() {
   const applicationId = process.env.MONEY_DEMO_APPLICATION_ID?.trim() ?? "";
   const searchKey = process.env.MONEY_DEMO_SEARCH_API_KEY?.trim() ?? "";
   const index = process.env.MONEY_DEMO_INDEX?.trim() ?? "";
+  const localPreviewEnabled = process.env.NODE_ENV === "development" && process.env.MONEY_DEMO_LOCAL_UNCONTROLLED_PREVIEW === "true";
   return Boolean(
     applicationId === allowedDemoApplicationId &&
     searchKey &&
     index === allowedDemoIndex &&
-    process.env.MONEY_DEMO_SEARCH_RATE_LIMIT_VERIFIED === "true" &&
-    process.env.MONEY_DEMO_GLOBAL_BUDGET_VERIFIED === "true",
+    (localPreviewEnabled || (
+      process.env.MONEY_DEMO_SEARCH_RATE_LIMIT_VERIFIED === "true" &&
+      process.env.MONEY_DEMO_GLOBAL_BUDGET_VERIFIED === "true"
+    )),
   );
+}
+
+function localPreviewEnabled() {
+  return process.env.NODE_ENV === "development" && process.env.MONEY_DEMO_LOCAL_UNCONTROLLED_PREVIEW === "true";
 }
 
 function allowedOrigin(request: Request, origin: string | null) {
   if (!origin) return true;
   const requestUrl = new URL(request.url);
-  if (origin === requestUrl.origin) return true;
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host") || requestUrl.host;
+  const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || requestUrl.protocol.slice(0, -1);
+  try {
+    if (new URL(origin).origin === `${protocol}://${host}`) return true;
+  } catch {
+    return false;
+  }
   return (process.env.MONEY_DEMO_ALLOWED_ORIGINS ?? "").split(",").map((value) => value.trim()).includes(origin);
 }
 
@@ -96,7 +109,16 @@ export async function OPTIONS(request: Request) {
 export async function GET(request: Request) {
   const origin = request.headers.get("origin");
   if (!allowedOrigin(request, origin)) return response(request, { error: "origin_not_allowed" }, 403);
-  return response(request, { searchReady: configured(), agentReady: false, sampleOnly: true, categories: publicCategories(), trips: publicTrips() });
+  const agentReady = configured() &&
+    process.env.MONEY_DEMO_AGENT_ID?.trim() === "ba36635d-bfc3-489f-8ca7-d22d136f9419" &&
+    (localPreviewEnabled() || (
+      process.env.MONEY_DEMO_AGENT_TRANSPORT_VERIFIED === "true" &&
+      process.env.MONEY_DEMO_AGENT_NATIVE_SEARCH_VERIFIED === "true" &&
+      process.env.MONEY_DEMO_AGENT_INDEX_SCOPE_VERIFIED === "true" &&
+      process.env.MONEY_DEMO_AGENT_RETENTION_VERIFIED === "true" &&
+      process.env.MONEY_DEMO_AGENT_BUDGET_VERIFIED === "true"
+    ));
+  return response(request, { searchReady: configured(), agentReady, sampleOnly: true, categories: publicCategories(), trips: publicTrips() });
 }
 
 export async function POST(request: Request) {
@@ -105,7 +127,7 @@ export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > maxBodyBytes) return response(request, { error: "request_too_large" }, 413);
   if (!configured()) return response(request, { error: "search_not_configured" }, 503);
-  if (!consumeRateLimit(request)) return response(request, { error: "rate_limited" }, 429, { "Retry-After": "60" });
+  if (!localPreviewEnabled() && !consumeRateLimit(request)) return response(request, { error: "rate_limited" }, 429, { "Retry-After": "60" });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   request.signal.addEventListener("abort", () => controller.abort(), { once: true });
